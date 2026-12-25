@@ -29,12 +29,13 @@ data class RoundRecord(
 
 /**
  * The game. Every card comes from one shoe on the Deck of Cards API: a shuffled deck of [decks] standard decks.
+ * One deck by default, because the API only accepts a card into a pile when no copy of it is left in the shoe.
  * Finished hands go to the API pile [DISCARD_PILE], and when the shoe runs low the whole deck is reshuffled on the
  * server, which also brings the discard pile back in.
  */
 class BlackjackTable(
     private val client: DeckOfCardsClient,
-    val decks: Int = 6,
+    val decks: Int = 1,
     private val dealerDelayMillis: Long = 450,
 ) {
     var deckId by mutableStateOf<String?>(null)
@@ -174,7 +175,7 @@ class BlackjackTable(
     companion object {
         const val DISCARD_PILE = "discard"
 
-        /** Reshuffle when less than a quarter of a six deck shoe is left. */
-        const val RESHUFFLE_BELOW = 78
+        /** Reshuffle when fewer cards than this are left; one round rarely needs more. */
+        const val RESHUFFLE_BELOW = 16
     }
 }

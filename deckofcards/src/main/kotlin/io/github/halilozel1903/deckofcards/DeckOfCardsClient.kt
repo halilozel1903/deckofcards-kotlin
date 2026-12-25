@@ -20,7 +20,7 @@ import kotlin.coroutines.cancellation.CancellationException
  *
  * ```kotlin
  * val client = DeckOfCardsClient()
- * val deck = client.newDeck(deckCount = 6)              // a shuffled six deck shoe
+ * val deck = client.newDeck()                           // a shuffled 52 card deck
  * val draw = client.draw(deck.deckId, count = 2)
  * draw.cards.map { it.label }                           // [K♠, 7♦]
  * draw.cards.first().images.png                         // https://deckofcardsapi.com/static/img/KS.png
@@ -143,7 +143,11 @@ public class DeckOfCardsClient(configure: DeckOfCardsConfig.() -> Unit = {}) : A
 
     /**
      * Adds drawn [cards] (codes) to the pile [pile], creating it if needed. Cards still in the deck are ignored by
-     * the API, and a card that is in another pile moves. `GET {id}/pile/{pile}/add/?cards=`.
+     * the API, and a card that is in another pile moves.
+     *
+     * The API compares codes, not physical cards: with more than one deck, a drawn card is also ignored, without an
+     * error, while another copy of it is still in the deck. Use a single deck when you need complete piles, or
+     * compare the returned `remaining` with what you expect. `GET {id}/pile/{pile}/add/?cards=`.
      */
     public suspend fun addToPile(deckId: String, pile: String, cards: Collection<String>): Piles {
         val codes = CardCodes.normalize(cards)

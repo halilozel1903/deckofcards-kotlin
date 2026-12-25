@@ -18,17 +18,17 @@
 ```kotlin
 val client = DeckOfCardsClient()
 
-val shoe = client.newDeck(deckCount = 6)                  // shuffled, 312 cards
-val draw = client.draw(shoe.deckId, count = 2)
+val deck = client.newDeck()                               // shuffled, 52 cards
+val draw = client.draw(deck.deckId, count = 2)
 draw.cards.map { it.label }                               // [K♠, 7♦]
 draw.cards.first().images.png                             // https://deckofcardsapi.com/static/img/KS.png
-draw.remaining                                            // 310
+draw.remaining                                            // 50
 
 val hand = BlackjackHand(draw.cards)
 hand.total                                                // 17
 
-client.addCardsToPile(shoe.deckId, "discard", draw.cards)
-client.listPile(shoe.deckId, "discard")["discard"]?.cards // [K♠, 7♦]
+client.addCardsToPile(deck.deckId, "discard", draw.cards)
+client.listPile(deck.deckId, "discard")["discard"]?.cards // [K♠, 7♦]
 ```
 
 ## Screenshots
@@ -37,7 +37,7 @@ Captured by CI on Android emulators while the sample plays against the live Deck
 
 | A round in play | The round settled | The piles demo |
 | :---: | :---: | :---: |
-| <img src="docs/screenshots/phone-table.png" alt="The blackjack table on a phone: the dealer's up card and a face down hole card, the player's hand with its total, the remaining cards of the six deck shoe, and Hit and Stand buttons" width="250"> | <img src="docs/screenshots/phone-result.png" alt="A finished round: both hands face up with their totals, the outcome message and a New round button" width="250"> | <img src="docs/screenshots/phone-piles.png" alt="The piles demo: the piles north, south and table with their cards, and the list of pile API calls that built them" width="250"> |
+| <img src="docs/screenshots/phone-table.png" alt="The blackjack table on a phone: the dealer's up card and a face down hole card, the player's hand with its total, the remaining cards of the deck, and Hit and Stand buttons" width="250"> | <img src="docs/screenshots/phone-result.png" alt="A finished round: both hands face up with their totals, the outcome message and a New round button" width="250"> | <img src="docs/screenshots/phone-piles.png" alt="The piles demo: the piles north, south and table with their cards, and the list of pile API calls that built them" width="250"> |
 
 **Tablet:** the table next to the round history and the API's discard pile.
 
@@ -175,6 +175,8 @@ client.returnPileToDeck(id, "alice")
 
 Pile names may use letters, digits, `-` and `_`. A card added to a pile leaves any other pile it was in.
 
+**Piles need a single deck.** The API compares card codes, so in a shoe of several decks a drawn card is left out of the pile, without an error, while another copy of it is still in the shoe. Use `newDeck()` with one deck when you need complete piles.
+
 **Blackjack**
 
 ```kotlin
@@ -209,7 +211,7 @@ Pass a Ktor `MockEngine` as `engine`, as this library's own tests do, or a `Deck
 
 ## Sample app
 
-The `sample` module is a blackjack table. It opens a shuffled six deck shoe on the API and deals player, dealer, player, dealer; the dealer's hole card stays face down until you stand, and the dealer draws to 17. Every card is drawn from the API and shown with the API's PNG image (loaded with Coil). The bar under the table shows how many cards are left in the shoe. Finished hands go to an API pile called `discard`, and when less than a quarter of the shoe is left the whole deck is reshuffled on the server. On tablets a side panel shows the discard pile, listed from the API, and the history of finished rounds. The Piles tab runs the pile endpoints on a partial deck of the 20 high cards and shows each pile and the calls that built it.
+The `sample` module is a blackjack table. It opens a shuffled deck on the API and deals player, dealer, player, dealer; the dealer's hole card stays face down until you stand, and the dealer draws to 17. Every card is drawn from the API and shown with the API's PNG image (loaded with Coil). The bar under the table shows how many cards are left in the shoe. Finished hands go to an API pile called `discard`, and when fewer than 16 cards are left the whole deck is reshuffled on the server. On tablets a side panel shows the discard pile, listed from the API, and the history of finished rounds. The Piles tab runs the pile endpoints on a partial deck of the 20 high cards and shows each pile and the calls that built it.
 
 For screenshots it plays a fixed situation from an intent extra (used by `scripts/screenshots.sh`):
 

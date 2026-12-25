@@ -118,7 +118,7 @@ private fun StatusBanner(table: BlackjackTable, onRetry: () -> Unit) {
             }
             else -> {
                 val text = when (table.phase) {
-                    Phase.Starting -> "Opening a ${table.decks} deck shoe…"
+                    Phase.Starting -> "Shuffling a new deck…"
                     Phase.Dealing -> "Dealing…"
                     Phase.PlayerTurn -> "Hit or stand?"
                     Phase.DealerTurn -> "Dealer draws to 17"

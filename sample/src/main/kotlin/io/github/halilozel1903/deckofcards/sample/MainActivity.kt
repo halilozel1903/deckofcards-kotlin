@@ -11,7 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 
 /**
- * A blackjack table on deckofcards-kotlin: a six deck shoe on the live Deck of Cards API, card faces loaded from the
+ * A blackjack table on deckofcards-kotlin: a shuffled deck on the live Deck of Cards API, card faces loaded from the
  * API's image urls with Coil, and a piles demo. `scripts/screenshots.sh` starts it with `--es scene <scene>` to
  * play a fixed situation against the live API:
  *
